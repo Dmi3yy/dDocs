@@ -75,7 +75,7 @@ the manager/debug guard described in [Reference](reference.md).
 
 ## Search Runtime Model
 
-dDocs currently uses filesystem live search: a live filter over the file index,
+The dDocs Manager uses filesystem live search: a live filter over the file index,
 not a dedicated search engine, full-text index, or indexed search service.
 
 `DocsIndexer` builds navigation metadata nodes. `FileIndexCache` stores those
@@ -98,38 +98,34 @@ When a document matches, `FileSearch` also returns its parent folders. Those
 folders are UI context, not search matches. This keeps the tree readable while a
 search is active.
 
-Checksums currently belong to metadata and cache invalidation. They are not yet
-used for search-index invalidation because no separate search index exists.
+## Artisan for agents
 
-## Search Roadmap
+Run from the installed Evolution CMS `core` directory.
 
-Keep the search filesystem-first. The next step should be a generated
-file-based `FileSearchIndexCache`, not a database table or external search
-service.
+```sh
+php artisan ddocs components --language=uk --json
+php artisan ddocs search "scheduler heartbeat" --component=seiger/stask --limit=5 --json
+php artisan ddocs search "component" --kind=skill --language=uk --json
+php artisan ddocs show DOCUMENT_ID --language=uk
+php artisan ddocs index --language=uk --json
+```
 
-Recommended roadmap:
+Use the ID and the same requested locale from search when opening a result.
+`show` returns the original Markdown. JSON also contains the component, path,
+kind, and resolved locale. The component catalog includes discovered packages
+that ship no readable Markdown. Local skills are discovered from `SKILL.md`,
+`skills/`, `.agents/skills/`, `.codex/skills/`, and `.claude/skills/` inside
+installed or configured roots. Skills under a package's documentation root
+are visible through the documentation catalog. Use `ast:search` to locate code
+symbols and implementations.
 
-1. Add `FileSearchIndexCache` as a generated PHP or JSON cache for searchable
-   text.
-2. Keep navigation index and search index as separate responsibilities.
-3. Rebuild incrementally by checksum and mtime, so unchanged documents are not
-   reread.
-4. Store normalized searchable text, headings, tokens, and snippet source.
-5. Add simple scoring: title above heading, heading above path, path above
-   source/package, and source/package above body content.
-6. Rank exact phrase matches above token matches, and token matches above prefix
-   matches.
-7. Add snippets so generic titles still show useful result context.
-8. Highlight matches on the client after rendering, without changing Markdown
-   source.
-9. Add small query filters such as `source:ddocs`, `path:configuration`,
-   `type:reference`, and `lang:uk`.
-10. Add search modes: quick metadata search, full-text search, and current
-    source search.
-
-Avoid Elasticsearch, Meilisearch, Typesense, SQLite FTS, database-backed search
-content, and vector search for the first release. They add infrastructure that
-does not fit the current file-as-source-of-truth model.
+Artisan searches the current Markdown catalog for all query terms. Title, path
+and component matches score higher than body matches. `ddocs index` builds
+the optional locale-specific JSON token cache beside the navigation cache in
+the configured cache directory. The live catalog checks each document checksum.
+A missing, changed or uncached file is handled from the filesystem on the next
+search. Build the cache again when the documentation set changes substantially.
+The Manager still uses its existing live filter through `FileSearch`.
 
 ## Source Discovery Contract
 

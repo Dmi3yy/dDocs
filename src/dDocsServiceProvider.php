@@ -1,6 +1,7 @@
 <?php namespace Dmi3yy\dDocs;
 
 use EvolutionCMS\ServiceProvider;
+use Dmi3yy\dDocs\Console\DocsCommand;
 use Dmi3yy\dDocs\Support\ManagerText;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
@@ -23,6 +24,10 @@ class dDocsServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([DocsCommand::class]);
+        }
+
         include(__DIR__ . '/Http/routes.php');
 
         $this->mergeConfigFrom(dirname(__DIR__) . '/config/dDocsSettings.php', 'dmi3yy.settings.dDocs');

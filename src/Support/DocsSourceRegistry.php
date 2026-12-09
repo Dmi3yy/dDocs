@@ -56,6 +56,27 @@ final class DocsSourceRegistry
         return $this->uniqueExistingDirectories($roots);
     }
 
+    /**
+     * @return list<array{name: string, path: string}>
+     */
+    public function components(): array
+    {
+        $sources = [];
+        foreach ($this->sources() as $source) {
+            $sources[$source['root_path']] = $source['package_name'];
+        }
+        $roots = array_merge($this->candidatePackageRoots(), $this->configuredRoots(), array_keys($sources));
+        if (function_exists('base_path') && ($this->composerMetadata(base_path())['name'] ?? null) === 'evolution-cms/evolution') {
+            $roots[] = base_path();
+        }
+
+        return array_map(function (string $root) use ($sources): array {
+            $metadata = $this->composerMetadata($root);
+
+            return ['name' => (string) ($sources[$root] ?? $metadata['name'] ?? basename($root)), 'path' => $root];
+        }, $this->uniqueExistingDirectories($roots));
+    }
+
     public function userDocsPath(): string
     {
         return $this->packageRoot() . DIRECTORY_SEPARATOR . 'ProjectDocs';
@@ -101,6 +122,14 @@ final class DocsSourceRegistry
             Settings::list('safe_roots'),
             Settings::list('extra_docs_roots'),
         );
+        if (function_exists('base_path')) {
+            $custom = base_path('custom/packages');
+            foreach (glob($custom . '/*', GLOB_ONLYDIR) ?: [] as $package) {
+                if ($this->paths->isInside($package, $custom)) {
+                    $roots[] = $package;
+                }
+            }
+        }
 
         return $this->uniqueExistingDirectories($roots);
     }
@@ -272,6 +301,10 @@ final class DocsSourceRegistry
 
         $type = strtolower((string) ($package['type'] ?? ''));
         if (str_contains($type, 'evolution') || str_contains($type, 'evo')) {
+            return true;
+        }
+
+        if (isset($package['require']['evolution-cms/evolution'])) {
             return true;
         }
 

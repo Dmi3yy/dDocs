@@ -38,17 +38,16 @@ Developer-facing pages should include:
 - Never create a placeholder `frontend-guide.md` for a package without a real
   frontend surface.
 
-## Search Terminology
+## Finding Context in an Installed Site
 
-- Call the current implementation filesystem live search or a live filter over
-  the file index.
-- Do not call the current implementation a search engine, full-text index,
-  indexed search, or search service.
-- Keep `FileIndexCache` responsible for navigation metadata.
-- Treat `FileSearchIndexCache` as a future generated file-based cache, not as
-  existing runtime behavior.
-- Do not propose database search, external search services, or vector search
-  before deterministic file-based indexing, snippets, scoring, and filters.
+Start with `php artisan ddocs components --json` in the Evolution CMS `core`
+directory. Search docs and installed skills with `php artisan ddocs search`.
+Read the selected Markdown through `php artisan ddocs show`. Keep the package,
+path, locale, and document ID with any finding. Use `ast:search` to verify code
+symbols and implementations. See the [Artisan workflow](developer-guide.md#artisan-for-agents).
+
+The Manager's live filter uses the navigation index. The Artisan command can
+also reuse a file-based token cache built with `php artisan ddocs index`.
 
 ## Agent Checklist
 

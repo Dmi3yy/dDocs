@@ -67,7 +67,7 @@ Current search is filesystem live search over indexed nodes.
 | Safe roots | Reads only indexed docs roots that pass path safety checks. |
 | Result ordering | Unscored tree order. |
 | Parent folders | Included only to restore tree context for matching children. |
-| Search cache | None yet. `FileIndexCache` is navigation metadata, not a search index. |
+| Search cache | Artisan can build a locale-specific JSON token cache with `ddocs index`. `FileIndexCache` stores Manager navigation metadata. |
 
 Node metadata includes language and type, but the current free-text query does
 not treat them as dedicated filters. Use the roadmap in
