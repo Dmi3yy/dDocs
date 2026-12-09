@@ -100,6 +100,8 @@ foreach ([
     'FileDocumentRepository.php',
     'CoreComposerMetadata.php',
     'FileIndexCache.php',
+    'AgentCatalog.php',
+    'FileSearchIndexCache.php',
     'FileSearch.php',
     'LinkResolver.php',
     'MarkdownExport.php',
@@ -688,6 +690,50 @@ test('file index cache writes and reuses a generated PHP cache inside safe roots
     clearstatcache(true, $cachePath);
     assert_same(0640, fileperms($cachePath) & 0777, 'Replacing an index should preserve existing permissions.');
 
+});
+
+test('Artisan catalog lists local components and keeps skill symlinks inside package roots', function (): void {
+    $root = temp_dir();
+    $component = $root . '/custom/packages/example';
+    write_file($component . '/docs/README.md', '# Example');
+    write_file($component . '/skills/good/SKILL.md', '# Local skill');
+    write_file($root . '/outside/SKILL.md', '# Outside package');
+    mkdir($component . '/skills/outside');
+    symlink($root . '/outside/SKILL.md', $component . '/skills/outside/SKILL.md');
+    mkdir($root . '/custom/packages/empty');
+
+    $previous = $GLOBALS['ddocs_test_base_path'];
+    $GLOBALS['ddocs_test_base_path'] = $root;
+    ddocs_config_set('dmi3yy.settings.dDocs.scan_project_docs', true);
+    try {
+        $catalog = new Dmi3yy\dDocs\Support\AgentCatalog();
+        $components = array_column($catalog->components($catalog->entries('en')), null, 'name');
+        assert_same(1, $components['example']['documents']);
+        assert_same(['skills/good/SKILL.md'], array_column($components['example']['skills'], 'path'));
+        assert_same(0, $components['empty']['documents']);
+        assert_same([], $components['empty']['skills']);
+    } finally {
+        $GLOBALS['ddocs_test_base_path'] = $previous;
+    }
+});
+
+test('Artisan search index uses current Markdown when a cached checksum is stale', function (): void {
+    $root = temp_dir();
+    $path = $root . '/page.md';
+    write_file($path, '# Бронювання');
+    ddocs_config_set('dmi3yy.settings.dDocs.index_cache_path', $root . '/navigation.php');
+    ddocs_config_set('dmi3yy.settings.dDocs.safe_roots', [$root]);
+    $index = new Dmi3yy\dDocs\Support\FileSearchIndexCache();
+    $entry = ['id' => 'page', 'absolute_path' => $path, 'docs_path' => $root, 'checksum' => sha1_file($path)];
+
+    assert_same(1, $index->rebuild('uk', [$entry]));
+    $cached = $index->load('uk');
+    assert_same(['бронювання' => true], $index->documentTerms($entry, $cached));
+    assert_same([], $index->load('en'));
+
+    write_file($path, '# Скасування');
+    $entry['checksum'] = sha1_file($path);
+    assert_same(['скасування' => true], $index->documentTerms($entry, $cached));
 });
 
 test('markdown export builds one Markdown payload from readable indexed documents', function (): void {

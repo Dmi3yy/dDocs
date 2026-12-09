@@ -76,7 +76,7 @@ Diagnostics містить filesystem metadata, тому diagnostic routes ма�
 
 ## Як працює пошук
 
-dDocs зараз використовує filesystem live search: live filter поверх file index,
+Manager dDocs використовує filesystem live search: live filter поверх file index,
 а не окремий search engine, full-text index або indexed search service.
 
 `DocsIndexer` будує navigation metadata nodes. `FileIndexCache` зберігає ці
@@ -97,34 +97,32 @@ nodes, allowed extensions, safe docs roots і файли нижче `max_file_si
 є UI context, а не search matches. Так дерево лишається зрозумілим під час
 пошуку.
 
-Checksums зараз належать metadata/cache invalidation. Вони ще не є
-search-index invalidation, бо окремого search index немає.
+## Artisan для агентів
 
-## План розвитку пошуку
+Виконуйте команди з каталогу `core` встановленого Evolution CMS.
 
-Пошук має лишатися filesystem-first. Наступний крок - generated file-based
-`FileSearchIndexCache`, не database table і не external search service.
+```sh
+php artisan ddocs components --language=uk --json
+php artisan ddocs search "scheduler heartbeat" --component=seiger/stask --limit=5 --json
+php artisan ddocs search "component" --kind=skill --language=uk --json
+php artisan ddocs show DOCUMENT_ID --language=uk
+php artisan ddocs index --language=uk --json
+```
 
-Рекомендований roadmap:
+Для `show` передайте ID з результатів і ту саму запитану мову. Команда повертає
+оригінальний Markdown. У JSON також є компонент, шлях, тип і фактична мова файла.
+У списку компонентів видно пакети без читабельного Markdown. dDocs шукає локальні
+скіли в `SKILL.md`, `skills/`, `.agents/skills/`, `.codex/skills/` і
+`.claude/skills/` у коренях встановлених або налаштованих пакетів. Якщо
+`SKILL.md` лежить у документації пакета, його видно через той самий каталог.
+Для символів, сигнатур і реалізації використовуйте `ast:search`.
 
-1. Додати `FileSearchIndexCache` як generated PHP або JSON cache для searchable
-   text.
-2. Тримати navigation index і search index як різні responsibilities.
-3. Робити incremental rebuild по checksum і mtime.
-4. Зберігати normalized searchable text, headings, tokens і snippet source.
-5. Додати scoring: title вище heading, heading вище path, path вище
-   source/package, source/package вище body content.
-6. Exact phrase має бути вище token match, token match вище prefix match.
-7. Додати snippets для контексту результатів.
-8. Робити highlight на client side після render, не змінюючи Markdown source.
-9. Додати прості filters: `source:ddocs`, `path:configuration`,
-   `type:reference`, `lang:uk`.
-10. Додати search modes: quick metadata search, full-text search і current
-    source search.
-
-Не додавайте Elasticsearch, Meilisearch, Typesense, SQLite FTS, database-backed
-search content або vector search для першого релізу. Це зайва інфраструктура
-для поточної моделі file-as-source-of-truth.
+Artisan шукає всі слова запиту в актуальному каталозі Markdown. Збіги в заголовку,
+шляху й назві компонента мають вищу вагу. `ddocs index` будує необов'язковий JSON-кеш
+токенів для вибраної мови поруч із навігаційним кешем. Пошук звіряє checksum
+файла. Новий або змінений документ читається з диска під час наступного пошуку.
+Кеш можна перебудувати після значного оновлення документації. У Manager далі
+працює наявний живий фільтр `FileSearch`.
 
 ## Правила виявлення джерел
 

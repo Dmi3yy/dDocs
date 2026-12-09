@@ -66,7 +66,7 @@ packages мають використовувати `module_*` keys.
 | Safe roots | Читає тільки indexed docs roots, які проходять path safety checks. |
 | Result ordering | Без scoring, у tree order. |
 | Parent folders | Додаються тільки як tree context для matched children. |
-| Search cache | Поки немає. `FileIndexCache` - navigation metadata, не search index. |
+| Search cache | `ddocs index` будує JSON-кеш токенів для Artisan. `FileIndexCache` зберігає метадані навігації Manager. |
 
 Node metadata містить language і type, але current free-text query ще не має
 окремих filters для цих полів.
