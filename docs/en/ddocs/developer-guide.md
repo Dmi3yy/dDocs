@@ -108,8 +108,9 @@ when it cannot answer. The result is listed above the tree; documents that only
 `FileSearch` finds stay in the tree below. Without a ranker, or when it fails,
 search works as described above.
 
-`ModulePanel` asks once per change of the search text, not on every render. The
-call runs inside the manager request, so a ranker should limit its own time.
+`ModulePanel` asks when the search text or the documents change, not on every
+render. The call runs inside the manager request, so a ranker should limit its
+own time.
 
 ## Artisan for agents
 

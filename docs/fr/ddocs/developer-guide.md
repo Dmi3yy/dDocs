@@ -90,9 +90,9 @@ pas répondre. Le résultat est affiché au-dessus de l'arbre; les documents que
 seul `FileSearch` trouve restent dans l'arbre en dessous. Sans ranker, ou s'il
 échoue, la recherche fonctionne comme décrit ci-dessus.
 
-`ModulePanel` l'interroge une fois par changement du texte de recherche, pas à
-chaque rendu. L'appel s'exécute dans la requête manager; un ranker devrait donc
-limiter son propre temps d'exécution.
+`ModulePanel` l'interroge quand le texte de recherche ou les documents changent,
+pas à chaque rendu. L'appel s'exécute dans la requête manager; un ranker devrait
+donc limiter son propre temps d'exécution.
 
 ## Roadmap de recherche
 

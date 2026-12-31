@@ -86,8 +86,8 @@ wyświetlany nad drzewem; dokumenty, które znajduje tylko `FileSearch`, pozosta
 w drzewie poniżej. Bez rankera albo w razie jego błędu wyszukiwanie działa tak,
 jak opisano wyżej.
 
-`ModulePanel` pyta raz na każdą zmianę tekstu wyszukiwania, a nie przy każdym
-renderowaniu. Wywołanie działa wewnątrz żądania managera, dlatego ranker
+`ModulePanel` pyta, gdy zmienia się tekst wyszukiwania lub dokumenty, a nie przy
+każdym renderowaniu. Wywołanie działa wewnątrz żądania managera, dlatego ranker
 powinien sam ograniczać swój czas.
 
 ## Plan rozwoju wyszukiwania

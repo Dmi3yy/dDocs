@@ -89,9 +89,9 @@ antworten kann. Das Ergebnis steht über dem Baum; Dokumente, die nur
 `FileSearch` findet, bleiben im Baum darunter. Ohne Ranker oder bei einem Fehler
 des Rankers funktioniert die Suche wie oben beschrieben.
 
-`ModulePanel` fragt einmal pro Änderung des Suchtexts, nicht bei jedem Rendern.
-Der Aufruf läuft innerhalb des Manager-Requests, daher sollte ein Ranker seine
-Laufzeit selbst begrenzen.
+`ModulePanel` fragt, wenn sich der Suchtext oder die Dokumente ändern, nicht bei
+jedem Rendern. Der Aufruf läuft innerhalb des Manager-Requests, daher sollte ein
+Ranker seine Laufzeit selbst begrenzen.
 
 ## Geplante Suchfunktionen
 

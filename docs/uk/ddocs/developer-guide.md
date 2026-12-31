@@ -108,8 +108,8 @@ nodes, allowed extensions, safe docs roots і файли нижче `max_file_si
 лишаються в дереві нижче. Без ranker або в разі його помилки пошук працює, як
 описано вище.
 
-`ModulePanel` звертається до ranker один раз на кожну зміну тексту пошуку, а не
-під час кожного render. Виклик виконується всередині manager request, тому
+`ModulePanel` звертається до ranker, коли змінюється текст пошуку або documents,
+а не під час кожного render. Виклик виконується всередині manager request, тому
 ranker має сам обмежувати свій час.
 
 ## Artisan для агентів

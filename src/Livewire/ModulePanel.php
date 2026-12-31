@@ -22,7 +22,7 @@ class ModulePanel extends Component
     public ?string $selectedDocumentId = null;
     public ?string $selectedNodeId = null;
     public string $search = '';
-    /** @var list<string> Best matches of the current search, asked for once per change of its text. */
+    /** @var list<string> Best matches of the current search, asked for when its text or the documents change. */
     public array $rankedIds = [];
     public int $refreshToken = 0;
     public string $activeTab = 'docs';
@@ -114,7 +114,7 @@ class ModulePanel extends Component
     public function refreshIndex(): void
     {
         $nodes = app(FileIndexCache::class)->refresh();
-        $this->refreshToken++;
+        $this->documentsChanged();
         $this->cacheMessage = str_replace(
             ':count',
             (string) count(array_filter($nodes, fn (array $node): bool => ($node['type'] ?? '') === 'document')),
@@ -132,6 +132,14 @@ class ModulePanel extends Component
     public function updatedSearch(): void
     {
         $this->rankedIds = $this->rankedSearch()->ids(app(FileIndexCache::class)->index(), $this->search);
+    }
+
+    protected function documentsChanged(): void
+    {
+        $this->refreshToken++;
+        if (trim($this->search) !== '') {
+            $this->updatedSearch();
+        }
     }
 
     protected function rankedSearch(): RankedSearch
@@ -221,7 +229,7 @@ class ModulePanel extends Component
 
         file_put_contents($path, $this->editingMarkdown);
         app(FileIndexCache::class)->refresh();
-        $this->refreshToken++;
+        $this->documentsChanged();
         $this->editingDocumentId = null;
         $this->editingMarkdown = '';
     }
@@ -246,7 +254,7 @@ class ModulePanel extends Component
 
         $parentId = (string) ($node['parent_id'] ?? '');
         $nodes = app(FileIndexCache::class)->refresh();
-        $this->refreshToken++;
+        $this->documentsChanged();
         $this->selectedNodeId = $this->shouldSelectParentAfterDelete($parentId, $nodes) ? $parentId : null;
         $this->selectedDocumentId = null;
         $this->editingDocumentId = null;
@@ -269,7 +277,7 @@ class ModulePanel extends Component
             return;
         }
 
-        $this->refreshToken++;
+        $this->documentsChanged();
         $this->selectPath($folderPath, 'folder');
     }
 
@@ -290,7 +298,7 @@ class ModulePanel extends Component
             return;
         }
 
-        $this->refreshToken++;
+        $this->documentsChanged();
         $this->selectPath($documentPath, 'document');
     }
 
