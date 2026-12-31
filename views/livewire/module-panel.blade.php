@@ -188,7 +188,7 @@
                         <nav class="ddocs-tree ddocs-best" aria-label="{{ $ui['search_best_matches'] ?? 'Best matches' }}">
                             <div class="ddocs-best__heading">{{ $ui['search_best_matches'] ?? 'Best matches' }}</div>
                             @foreach($bestMatches as $match)
-                                <button type="button" class="ddocs-best__item {{ $match['id'] === $selectedDocumentId ? 'is-active' : '' }}" title="{{ $match['relative_path'] }}" wire:key="ddocs-best-{{ $match['id'] }}" x-on:click.stop="openDoc(@js($match['id']))">
+                                <button type="button" class="ddocs-best__item {{ $match['id'] === $selectedDocumentId ? 'is-active' : '' }}" title="{{ $match['relative_path'] }}" wire:key="ddocs-best-{{ $match['id'] }}" @include('dDocs::partials.node-menu', ['node' => $match]) x-on:click.stop="openDoc(@js($match['id']))">
                                     <x-evo::icon name="file-text" />
                                     <span class="ddocs-tree__title">{{ $match['title'] }}</span>
                                     <small>{{ $match['location'] }}</small>

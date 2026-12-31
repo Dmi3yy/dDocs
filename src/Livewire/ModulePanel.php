@@ -136,7 +136,7 @@ class ModulePanel extends Component
 
     protected function rankedSearch(): RankedSearch
     {
-        return new RankedSearch(app()->bound(DocumentRanker::class) ? app(DocumentRanker::class) : null);
+        return new RankedSearch(static fn (): ?DocumentRanker => app()->bound(DocumentRanker::class) ? app(DocumentRanker::class) : null);
     }
 
     public function createFolder(string $name): void

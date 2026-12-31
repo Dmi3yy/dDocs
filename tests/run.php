@@ -633,7 +633,7 @@ test('best matches keep the order of the ranker and only documents dDocs can sho
             return $this->answer ?? throw new RuntimeException('down');
         }
     };
-    $search = new Dmi3yy\dDocs\Support\RankedSearch($ranker);
+    $search = new Dmi3yy\dDocs\Support\RankedSearch(static fn () => $ranker);
 
     assert_same(['b', 'a'], $search->ids($nodes, ' how to '));
     assert_same([['how to', ['a', 'b'], 8]], $ranker->asked);
@@ -645,6 +645,8 @@ test('best matches keep the order of the ranker and only documents dDocs can sho
     $ranker->answer = null;
     assert_same([], $search->ids($nodes, 'how to'));
     assert_same([], (new Dmi3yy\dDocs\Support\RankedSearch())->ids($nodes, 'how to'));
+    assert_same([], (new Dmi3yy\dDocs\Support\RankedSearch(static fn () => null))->ids($nodes, 'how to'));
+    assert_same([], (new Dmi3yy\dDocs\Support\RankedSearch(static fn () => throw new RuntimeException('cannot be built')))->ids($nodes, 'how to'));
 });
 
 test('file search keeps a folder that comes after its document', function (): void {

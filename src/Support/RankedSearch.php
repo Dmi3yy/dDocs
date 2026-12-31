@@ -11,7 +11,10 @@ final class RankedSearch
     public const LIMIT = 8;
     private const MIN_LENGTH = 3;
 
-    public function __construct(private ?DocumentRanker $ranker = null) {}
+    /**
+     * @param (\Closure(): ?DocumentRanker)|null $ranker called only when there is something to rank
+     */
+    public function __construct(private ?\Closure $ranker = null) {}
 
     /**
      * @param list<array<string, mixed>> $nodes
@@ -27,7 +30,7 @@ final class RankedSearch
         $documents = array_values(array_filter($nodes, static fn (array $node): bool => ($node['type'] ?? '') === 'document'));
 
         try {
-            $ids = $this->ranker->rank($query, $documents, self::LIMIT) ?? [];
+            $ids = ($this->ranker)()?->rank($query, $documents, self::LIMIT) ?? [];
         } catch (\Throwable $exception) {
             if (function_exists('report')) {
                 report($exception);
