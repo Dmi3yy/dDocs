@@ -277,8 +277,8 @@ class ModulePanel extends Component
             return;
         }
 
-        $this->documentsChanged();
         $this->selectPath($folderPath, 'folder');
+        $this->documentsChanged();
     }
 
     /**
@@ -298,8 +298,8 @@ class ModulePanel extends Component
             return;
         }
 
-        $this->documentsChanged();
         $this->selectPath($documentPath, 'document');
+        $this->documentsChanged();
     }
 
     public function render(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
