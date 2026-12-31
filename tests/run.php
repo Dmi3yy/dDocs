@@ -346,7 +346,7 @@ test('custom SVG icons are opt-in package images with a Tabler fallback', functi
 test('canonical Composer names override translations and retain fallback compatibility', function () use ($root): void {
     $registry = new Dmi3yy\dDocs\Support\DocsSourceRegistry();
     $displayName = new ReflectionMethod($registry, 'displayName');
-    foreach (['uk', 'en', 'de', 'fr', 'pl', 'ru'] as $language) {
+    foreach (['uk', 'en', 'de', 'fr', 'ja', 'pl', 'ru'] as $language) {
         $_SESSION['mgrUsrConfigSet']['manager_language'] = $language;
         foreach (['sCommerce', 'sCommerceApi', 'sPricing'] as $name) {
             $composer = ['extra' => ['ddocs' => ['name' => '  ' . $name . '  ']]];
@@ -391,7 +391,7 @@ test('all manager language files keep the English key contract', function () use
     $englishKeys = array_keys($english);
     sort($englishKeys);
 
-    foreach (['de', 'fr', 'pl', 'ru', 'ua', 'uk'] as $language) {
+    foreach (['de', 'fr', 'ja', 'pl', 'ru', 'ua', 'uk'] as $language) {
         $labels = require_file($root . '/lang/' . $language . '/global.php');
         $keys = array_keys($labels);
         sort($keys);
