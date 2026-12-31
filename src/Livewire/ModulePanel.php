@@ -1,10 +1,12 @@
 <?php namespace Dmi3yy\dDocs\Livewire;
 
+use Dmi3yy\dDocs\Contracts\DocumentRanker;
 use Dmi3yy\dDocs\Support\CoreComposerMetadata;
 use Dmi3yy\dDocs\Support\FileDocumentRepository;
 use Dmi3yy\dDocs\Support\FileIndexCache;
 use Dmi3yy\dDocs\Support\FileSearch;
 use Dmi3yy\dDocs\Support\ManagerText;
+use Dmi3yy\dDocs\Support\RankedSearch;
 use Dmi3yy\dDocs\Support\DocsSourceRegistry;
 use Dmi3yy\dDocs\Support\LinkResolver;
 use Livewire\Component;
@@ -20,6 +22,8 @@ class ModulePanel extends Component
     public ?string $selectedDocumentId = null;
     public ?string $selectedNodeId = null;
     public string $search = '';
+    /** @var list<string> Best matches of the current search, asked for once per change of its text. */
+    public array $rankedIds = [];
     public int $refreshToken = 0;
     public string $activeTab = 'docs';
     public ?string $editingDocumentId = null;
@@ -122,6 +126,17 @@ class ModulePanel extends Component
     {
         $this->expanded = [];
         $this->search = '';
+        $this->rankedIds = [];
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->rankedIds = $this->rankedSearch()->ids(app(FileIndexCache::class)->index(), $this->search);
+    }
+
+    protected function rankedSearch(): RankedSearch
+    {
+        return new RankedSearch(app()->bound(DocumentRanker::class) ? app(DocumentRanker::class) : null);
     }
 
     public function createFolder(string $name): void
@@ -282,11 +297,20 @@ class ModulePanel extends Component
     public function render(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $allNodes = app(FileIndexCache::class)->index();
-        $nodes = app(FileSearch::class)->filter($allNodes, $this->search);
+        $searching = trim($this->search) !== '';
+        $bestMatches = $searching ? $this->rankedSearch()->documents($allNodes, $this->rankedIds) : [];
+        $nodes = $treeNodes = $allNodes;
+        if ($searching) {
+            $search = app(FileSearch::class);
+            $best = array_column($bestMatches, 'id');
+            $matches = $search->matches($allNodes, $this->search);
+            $nodes = $search->withFolders($allNodes, array_merge($matches, $best));
+            $treeNodes = $search->withFolders($allNodes, array_values(array_diff($matches, $best)));
+        }
         $document = $this->selectedDocument($nodes, $allNodes);
         $document ??= $this->selectedDocument($allNodes, $allNodes);
         $selectedNode = $this->selectedNode($nodes) ?? $this->selectedNode($allNodes);
-        $listingNodes = trim($this->search) !== '' ? $nodes : $allNodes;
+        $listingNodes = $nodes;
         $folder = (($selectedNode['type'] ?? '') === 'folder') ? $this->folderListing($selectedNode, $listingNodes) : null;
         $writableTarget = $this->writableFolderFor($selectedNode, $allNodes);
         $selectedWritable = $this->isWritableNode($selectedNode);
@@ -296,7 +320,8 @@ class ModulePanel extends Component
             'context' => $this->context,
             'tabs' => $this->navigationTabs(),
             'activeTab' => $this->activeTab,
-            'tree' => $this->tree($nodes),
+            'bestMatches' => $bestMatches,
+            'tree' => $this->tree($treeNodes),
             'documentCount' => count(array_filter($allNodes, fn (array $node): bool => ($node['type'] ?? '') === 'document')),
             'visibleDocumentCount' => count(array_filter($nodes, fn (array $node): bool => ($node['type'] ?? '') === 'document')),
             'document' => $document,

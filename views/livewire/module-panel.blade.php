@@ -160,7 +160,7 @@
                         <x-evo::icon name="file-plus" />
                     </button>
                 </div>
-                <label class="ddocs-search">
+                <label class="ddocs-search" wire:loading.class.delay="is-searching" wire:target="search">
                     <x-evo::icon name="search" />
                     <input
                         type="search"
@@ -184,11 +184,28 @@
                         <span>{{ trim($search) !== '' ? ($ui['no_search_results'] ?? 'No documents match this search.') : ($ui['tree_placeholder'] ?? 'Documentation tree will appear here.') }}</span>
                     </div>
                 @else
-                    <nav class="ddocs-tree" aria-label="{{ $ui['docs_tree'] ?? 'Documentation tree' }}">
-                        @foreach($tree as $node)
-                            @include('dDocs::partials.tree-node', ['node' => $node, 'level' => 0])
-                        @endforeach
-                    </nav>
+                    @if(count($bestMatches) > 0)
+                        <nav class="ddocs-tree ddocs-best" aria-label="{{ $ui['search_best_matches'] ?? 'Best matches' }}">
+                            <div class="ddocs-best__heading">{{ $ui['search_best_matches'] ?? 'Best matches' }}</div>
+                            @foreach($bestMatches as $match)
+                                <button type="button" class="ddocs-best__item {{ $match['id'] === $selectedDocumentId ? 'is-active' : '' }}" title="{{ $match['relative_path'] }}" wire:key="ddocs-best-{{ $match['id'] }}" x-on:click.stop="openDoc(@js($match['id']))">
+                                    <x-evo::icon name="file-text" />
+                                    <span class="ddocs-tree__title">{{ $match['title'] }}</span>
+                                    <small>{{ $match['location'] }}</small>
+                                </button>
+                            @endforeach
+                        </nav>
+                    @endif
+                    @if(count($tree) > 0)
+                        <nav class="ddocs-tree" aria-label="{{ $ui['docs_tree'] ?? 'Documentation tree' }}">
+                            @if(count($bestMatches) > 0)
+                                <div class="ddocs-best__heading">{{ $ui['search_text_matches'] ?? 'Also contain this text' }}</div>
+                            @endif
+                            @foreach($tree as $node)
+                                @include('dDocs::partials.tree-node', ['node' => $node, 'level' => 0])
+                            @endforeach
+                        </nav>
+                    @endif
                 @endif
             </div>
         </aside>
@@ -683,6 +700,14 @@
         pointer-events: none;
     }
 
+    .ddocs-search.is-searching > svg {
+        animation: ddocs-searching 1s ease-in-out infinite;
+    }
+
+    @@keyframes ddocs-searching {
+        50% { opacity: .2; }
+    }
+
     .ddocs-search__meta {
         display: none;
         color: var(--evo-ui-muted);
@@ -841,6 +866,56 @@
 
     .ddocs-tree {
         padding: .5rem;
+    }
+
+    .ddocs-best__heading {
+        padding: .35rem .5rem;
+        color: var(--evo-ui-muted);
+        font-size: .75rem;
+        font-weight: 700;
+    }
+
+    .ddocs-best__item {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1.25rem minmax(0, 1fr);
+        align-items: center;
+        gap: 0 .45rem;
+        margin: .125rem 0;
+        padding: .35rem .5rem;
+        border: 0;
+        border-radius: var(--evo-ui-radius);
+        background: transparent;
+        color: var(--evo-ui-text);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .ddocs-best__item:hover,
+    .ddocs-best__item:focus-visible,
+    .ddocs-best__item.is-active {
+        background: var(--evo-ui-surface-muted);
+        outline: 0;
+    }
+
+    .ddocs-best__item.is-active {
+        color: var(--evo-ui-primary);
+        font-weight: 700;
+    }
+
+    .ddocs-best__item > svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .ddocs-best__item > small {
+        grid-column: 2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--evo-ui-muted);
+        font-size: .75rem;
+        font-weight: 400;
     }
 
     .ddocs-tree__item {

@@ -56,6 +56,7 @@ documentation.
 | `ManagerText` | Завантажує manager UI labels із `lang/<locale>/global.php` із fallback to English labels. |
 | `LinkResolver` | Обробляє internal links, local images, safe HTML, code languages і UML image URLs. |
 | `FileSearch` | Фільтрує nodes за title, path, package name і Markdown content. |
+| `RankedSearch` | Запитує best matches в optional `DocumentRanker` і залишає тільки documents поточного index. |
 | `MarkdownExport` | Збирає один downloadable Markdown file з readable documents у поточному file index. |
 | `Diagnostics` | Повертає read-only source/cache/language/path-safety state для manager/debug. |
 
@@ -96,6 +97,20 @@ nodes, allowed extensions, safe docs roots і файли нижче `max_file_si
 Коли document match-иться, `FileSearch` також повертає parent folders. Ці folders
 є UI context, а не search matches. Так дерево лишається зрозумілим під час
 пошуку.
+
+### Найкращі збіги від пошукової системи
+
+Пакет може ранжувати documents, якщо зареєструє
+`Dmi3yy\dDocs\Contracts\DocumentRanker` у container. `rank()` отримує query (три
+символи або більше) і document nodes, а повертає ids знайдених documents,
+починаючи з найкращого, або `null`, якщо не може відповісти. Результат
+показується над деревом; documents, які знаходить тільки `FileSearch`,
+лишаються в дереві нижче. Без ranker або в разі його помилки пошук працює, як
+описано вище.
+
+`ModulePanel` звертається до ranker один раз на кожну зміну тексту пошуку, а не
+під час кожного render. Виклик виконується всередині manager request, тому
+ranker має сам обмежувати свій час.
 
 ## Artisan для агентів
 
@@ -161,6 +176,7 @@ Tree не має показувати всі локалі одночасно. Do
 | Manager labels | Internal helper | Використовуйте `ManagerText` для module labels і settings labels. |
 | Diagnostics | Guarded manager/debug route | Не відкривайте filesystem metadata без diagnostics guard. |
 | Search indexing | Internal service | Не прибирайте file-size limits і safe reads. |
+| Search ranking | `DocumentRanker` contract | Зареєструйте реалізацію в container; повертайте ids тільки переданих documents. |
 
 ## Безпека шляхів
 

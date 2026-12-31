@@ -80,8 +80,9 @@ Files вище `max_file_size_kb` пропускаються safe reads. Роз�
 
 ## Пошук повертає забагато результатів
 
-Поточний search ще не має scoring, snippets або query syntax. Звужуйте query
-через title/path terms. Filters `source:`, `path:`, `type:` і `lang:` належать
+Вбудований search не має scoring, snippets або query syntax. Пакет, який надає
+`DocumentRanker`, показує найкращі збіги першими. Інакше звужуйте query через
+title/path terms. Filters `source:`, `path:`, `type:` і `lang:` належать
 до search-index roadmap.
 
 ## Diagnostics недоступні

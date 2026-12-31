@@ -65,7 +65,7 @@ Current search is filesystem live search over indexed nodes.
 | Allowed extensions | Same as `allowed_extensions`, `md` and `mdx` by default. |
 | File size limit | Same as `max_file_size_kb`, default `512`. |
 | Safe roots | Reads only indexed docs roots that pass path safety checks. |
-| Result ordering | Unscored tree order. |
+| Result ordering | Unscored tree order; best matches of an optional `DocumentRanker` come first. |
 | Parent folders | Included only to restore tree context for matching children. |
 | Search cache | Artisan can build a locale-specific JSON token cache with `ddocs index`. `FileIndexCache` stores Manager navigation metadata. |
 

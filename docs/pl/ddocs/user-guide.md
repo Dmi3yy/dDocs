@@ -30,6 +30,12 @@ w repozytorium pakietu.
 3. Otwórz wynik z przefiltrowanego drzewa.
 4. Wyczyść pole wyszukiwania, aby wrócić do pełnego drzewa.
 
+Gdy pakiet wyszukiwarki, taki jak aEvoAST, jest zainstalowany, a jego indeks
+zbudowany, na początku pojawia się do ośmiu stron w sekcji
+**Najlepsze trafienia**. Dzięki temu także pytanie zadane własnymi słowami
+prowadzi do właściwej strony. Niżej znajdują się strony zawierające wpisany
+tekst.
+
 dDocs pomija pliki większe niż `max_file_size_kb`, aby nawigacja w managerze
 pozostawała responsywna.
 

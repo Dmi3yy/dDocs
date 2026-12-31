@@ -15,28 +15,39 @@ final class FileSearch
      */
     public function filter(array $nodes, string $query): array
     {
+        return trim($query) === '' ? $nodes : $this->withFolders($nodes, $this->matches($nodes, $query));
+    }
+
+    /**
+     * @param list<array<string, mixed>> $nodes
+     * @return list<string> ids of the nodes that contain the query
+     */
+    public function matches(array $nodes, string $query): array
+    {
         $query = trim(mb_strtolower($query));
-        if ($query === '') {
-            return $nodes;
-        }
+        $matches = array_filter($nodes, fn (array $node): bool => $query !== '' && $this->matchesNode($node, $query));
 
-        $matches = [];
-        $byId = [];
+        return array_map(static fn (array $node): string => (string) $node['id'], array_values($matches));
+    }
 
-        foreach ($nodes as $node) {
-            $byId[(string) $node['id']] = $node;
+    /**
+     * @param list<array<string, mixed>> $nodes
+     * @param list<string> $ids
+     * @return list<array<string, mixed>> the nodes with these ids and the folders above them, in tree order
+     */
+    public function withFolders(array $nodes, array $ids): array
+    {
+        $byId = array_column($nodes, null, 'id');
+        $keep = [];
 
-            if ($this->matchesNode($node, $query)) {
-                $matches[(string) $node['id']] = true;
-                $parent = $node['parent_id'] ?? null;
-                while ($parent !== null && isset($byId[$parent])) {
-                    $matches[$parent] = true;
-                    $parent = $byId[$parent]['parent_id'] ?? null;
-                }
+        foreach ($ids as $id) {
+            while ($id !== null && isset($byId[$id]) && !isset($keep[$id])) {
+                $keep[$id] = true;
+                $id = $byId[$id]['parent_id'] ?? null;
             }
         }
 
-        return array_values(array_filter($nodes, fn (array $node): bool => isset($matches[(string) $node['id']])));
+        return array_values(array_filter($nodes, static fn (array $node): bool => isset($keep[(string) $node['id']])));
     }
 
     /**

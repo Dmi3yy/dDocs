@@ -55,6 +55,7 @@ package documentation.
 | `ManagerText` | Loads manager UI labels from `lang/<locale>/global.php` with fallback to English labels. |
 | `LinkResolver` | Resolves internal links, local images, safe HTML, code languages, and UML image URLs. |
 | `FileSearch` | Filters nodes by title, path, package name, and Markdown content. |
+| `RankedSearch` | Asks an optional `DocumentRanker` for best matches and keeps only documents of the current index. |
 | `MarkdownExport` | Builds one downloadable Markdown file from readable documents in the current file index. |
 | `Diagnostics` | Reports read-only source, cache, language, and path-safety state for manager/debug use. |
 
@@ -97,6 +98,18 @@ document nodes, allowed extensions, safe docs roots, and files below
 When a document matches, `FileSearch` also returns its parent folders. Those
 folders are UI context, not search matches. This keeps the tree readable while a
 search is active.
+
+### Best Matches From A Search Engine
+
+A package can rank documents by binding `Dmi3yy\dDocs\Contracts\DocumentRanker`
+in the container. `rank()` receives the query (three characters or more) and the
+document nodes, and returns the ids of matching documents, best first, or `null`
+when it cannot answer. The result is listed above the tree; documents that only
+`FileSearch` finds stay in the tree below. Without a ranker, or when it fails,
+search works as described above.
+
+`ModulePanel` asks once per change of the search text, not on every render. The
+call runs inside the manager request, so a ranker should limit its own time.
 
 ## Artisan for agents
 
@@ -173,6 +186,7 @@ the index.
 | Manager labels | Internal helper | Use `ManagerText` for module labels and settings labels. |
 | Diagnostics | Guarded manager/debug route | Keep filesystem metadata behind the diagnostics guard. |
 | Search indexing | Internal service | Keep file-size limits and safe reads intact. |
+| Search ranking | `DocumentRanker` contract | Bind an implementation in the container; return ids of the given documents only. |
 
 ## Path Safety
 

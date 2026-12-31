@@ -64,7 +64,7 @@ packages мають використовувати `module_*` keys.
 | Allowed extensions | Як `allowed_extensions`, default `md` і `mdx`. |
 | File size limit | Як `max_file_size_kb`, default `512`. |
 | Safe roots | Читає тільки indexed docs roots, які проходять path safety checks. |
-| Result ordering | Без scoring, у tree order. |
+| Result ordering | Без scoring, у tree order; best matches від optional `DocumentRanker` ідуть першими. |
 | Parent folders | Додаються тільки як tree context для matched children. |
 | Search cache | `ddocs index` будує JSON-кеш токенів для Artisan. `FileIndexCache` зберігає метадані навігації Manager. |
 

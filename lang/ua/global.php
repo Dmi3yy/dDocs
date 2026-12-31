@@ -38,6 +38,8 @@ return [
     'export_note' => 'Цей файл згенеровано з Markdown-джерел, проіндексованих dDocs. Relative links та images зберігають оригінальні source paths.',
     'search_placeholder' => 'Пошук у документації',
     'search_results' => '{0} Документів немає|{1} :count документ|[2,*] :count документів',
+    'search_best_matches' => 'Найкращі збіги',
+    'search_text_matches' => 'Також містять цей текст',
     'no_search_results' => 'За цим пошуком документів немає.',
     'docs_tree' => 'Дерево документації',
     'tree_placeholder' => 'Тут буде дерево документації.',

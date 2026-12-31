@@ -30,6 +30,7 @@ Datenbanktabellen für Paketdokumentation.
 | `ManagerText` | Lädt Manager-UI-Labels aus `lang/<locale>/global.php` mit Fallback auf englische Labels. |
 | `LinkResolver` | Löst interne Links, lokale Bilder, sicheres HTML, Code-Sprachen und UML-Image-URLs auf. |
 | `FileSearch` | Filtert Nodes nach Titel, Pfad, Paketname und Markdown-Inhalt. |
+| `RankedSearch` | Fragt einen optionalen `DocumentRanker` nach den besten Treffern und behält nur Dokumente des aktuellen Index. |
 | `MarkdownExport` | Baut eine herunterladbare Markdown-Datei aus lesbaren Dokumenten im aktuellen Dateiindex. |
 | `Diagnostics` | Meldet read-only Source, Cache, Sprache und Path-Safety-Status für Manager/Debug. |
 
@@ -77,6 +78,20 @@ während eine Suche aktiv ist.
 Checksums gehören aktuell zu Metadaten und Cache-Invalidation. Sie werden noch
 nicht für Search-Index-Invalidation genutzt, weil es noch keinen separaten
 Search Index gibt.
+
+### Beste Treffer einer Suchmaschine
+
+Ein Paket kann Dokumente gewichten, indem es
+`Dmi3yy\dDocs\Contracts\DocumentRanker` im Container bindet. `rank()` erhält die
+Suchanfrage (mindestens drei Zeichen) und die Document-Nodes und gibt die IDs
+passender Dokumente zurück, die besten zuerst, oder `null`, wenn es nicht
+antworten kann. Das Ergebnis steht über dem Baum; Dokumente, die nur
+`FileSearch` findet, bleiben im Baum darunter. Ohne Ranker oder bei einem Fehler
+des Rankers funktioniert die Suche wie oben beschrieben.
+
+`ModulePanel` fragt einmal pro Änderung des Suchtexts, nicht bei jedem Rendern.
+Der Aufruf läuft innerhalb des Manager-Requests, daher sollte ein Ranker seine
+Laufzeit selbst begrenzen.
 
 ## Geplante Suchfunktionen
 
@@ -147,6 +162,7 @@ Index als `uk` exponiert.
 | Manager Labels | Internal helper | `ManagerText` für Modul- und Settings-Labels verwenden. |
 | Diagnostics | Guarded manager/debug route | Dateisystemmetadaten hinter dem diagnostics guard halten. |
 | Search Indexing | Interner Service | Dateigrößenlimits und sichere Reads erhalten. |
+| Search Ranking | `DocumentRanker`-Contract | Eine Implementierung im Container binden; nur IDs der übergebenen Dokumente zurückgeben. |
 
 ## Pfadsicherheit
 

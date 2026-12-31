@@ -30,6 +30,7 @@ dokumentacji pakietów.
 | `ManagerText` | Ładuje etykiety UI managera z `lang/<locale>/global.php` z fallbackiem do etykiet angielskich. |
 | `LinkResolver` | Rozwiązuje linki wewnętrzne, lokalne obrazy, bezpieczny HTML, języki kodu i URL-e obrazów UML. |
 | `FileSearch` | Filtruje węzły po tytule, ścieżce, nazwie pakietu i treści Markdown. |
+| `RankedSearch` | Pyta opcjonalny `DocumentRanker` o najlepsze trafienia i zachowuje tylko dokumenty bieżącego indeksu. |
 | `MarkdownExport` | Buduje jeden pobieralny plik Markdown z czytelnych dokumentów bieżącego indeksu plików. |
 | `Diagnostics` | Raportuje stan źródeł read-only, cache, języka i path safety dla manager/debug. |
 
@@ -74,6 +75,20 @@ pozostaje czytelne podczas aktywnego wyszukiwania.
 
 Checksumy obecnie należą do metadanych i invalidacji cache. Nie są jeszcze używane
 do invalidacji indeksu search, bo oddzielny indeks search jeszcze nie istnieje.
+
+### Najlepsze trafienia z wyszukiwarki
+
+Pakiet może ustalać ranking dokumentów, wiążąc
+`Dmi3yy\dDocs\Contracts\DocumentRanker` w kontenerze. `rank()` otrzymuje
+zapytanie (co najmniej trzy znaki) i węzły dokumentów, a zwraca id pasujących
+dokumentów, od najlepszego, albo `null`, gdy nie może odpowiedzieć. Wynik jest
+wyświetlany nad drzewem; dokumenty, które znajduje tylko `FileSearch`, pozostają
+w drzewie poniżej. Bez rankera albo w razie jego błędu wyszukiwanie działa tak,
+jak opisano wyżej.
+
+`ModulePanel` pyta raz na każdą zmianę tekstu wyszukiwania, a nie przy każdym
+renderowaniu. Wywołanie działa wewnątrz żądania managera, dlatego ranker
+powinien sam ograniczać swój czas.
 
 ## Plan rozwoju wyszukiwania
 
@@ -145,6 +160,7 @@ eksponowany w indeksie jako `uk`.
 | Etykiety managera | Internal helper | Używaj `ManagerText` dla etykiet modułu i ustawień. |
 | Diagnostyka | Guarded manager/debug route | Trzymaj metadane systemu plików za diagnostics guard. |
 | Indeksowanie search | Serwis internal | Zachowaj limity rozmiaru plików i bezpieczne odczyty. |
+| Ranking search | Kontrakt `DocumentRanker` | Powiąż implementację w kontenerze; zwracaj tylko id przekazanych dokumentów. |
 
 ## Bezpieczeństwo ścieżek
 
