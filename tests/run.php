@@ -103,6 +103,8 @@ foreach ([
     'AgentCatalog.php',
     'FileSearchIndexCache.php',
     'FileSearch.php',
+    '../Contracts/DocumentRanker.php',
+    'RankedSearch.php',
     'LinkResolver.php',
     'MarkdownExport.php',
     'Diagnostics.php',
@@ -612,6 +614,49 @@ test('file search matches metadata, reads document content, and preserves parent
 
     assert_same(['source', 'folder', 'doc'], $ids);
     assert_same([], $search->filter($nodes, 'nothing-here'));
+});
+
+test('best matches keep the order of the ranker and only documents dDocs can show', function (): void {
+    $nodes = [
+        ['id' => 'source', 'type' => 'folder', 'title' => 'CMS', 'parent_id' => null],
+        ['id' => 'folder', 'type' => 'folder', 'title' => 'Guides', 'parent_id' => 'source'],
+        ['id' => 'a', 'type' => 'document', 'title' => 'A', 'parent_id' => 'folder'],
+        ['id' => 'b', 'type' => 'document', 'title' => 'B', 'parent_id' => 'source'],
+    ];
+    $ranker = new class () implements Dmi3yy\dDocs\Contracts\DocumentRanker {
+        public ?array $answer = ['b', 'unknown', 'folder', 'a', 'b'];
+        public array $asked = [];
+        public function rank(string $query, array $documents, int $limit): ?array
+        {
+            $this->asked[] = [$query, array_column($documents, 'id'), $limit];
+
+            return $this->answer ?? throw new RuntimeException('down');
+        }
+    };
+    $search = new Dmi3yy\dDocs\Support\RankedSearch(static fn () => $ranker);
+
+    assert_same(['b', 'a'], $search->ids($nodes, ' how to '));
+    assert_same([['how to', ['a', 'b'], 8]], $ranker->asked);
+    assert_same(['CMS', 'CMS / Guides'], array_column($search->documents($nodes, ['b', 'folder', 'gone', 'a']), 'location'));
+
+    assert_same([], $search->ids($nodes, 'ab'));
+    assert_same(1, count($ranker->asked));
+
+    $ranker->answer = null;
+    assert_same([], $search->ids($nodes, 'how to'));
+    assert_same([], (new Dmi3yy\dDocs\Support\RankedSearch())->ids($nodes, 'how to'));
+    assert_same([], (new Dmi3yy\dDocs\Support\RankedSearch(static fn () => null))->ids($nodes, 'how to'));
+    assert_same([], (new Dmi3yy\dDocs\Support\RankedSearch(static fn () => throw new RuntimeException('cannot be built')))->ids($nodes, 'how to'));
+});
+
+test('file search keeps a folder that comes after its document', function (): void {
+    $nodes = [
+        ['id' => 'doc', 'type' => 'folder', 'title' => 'Needle', 'parent_id' => 'late'],
+        ['id' => 'late', 'type' => 'folder', 'title' => 'Late', 'parent_id' => null],
+        ['id' => 'other', 'type' => 'folder', 'title' => 'Other', 'parent_id' => null],
+    ];
+
+    assert_same(['doc', 'late'], array_column((new Dmi3yy\dDocs\Support\FileSearch())->filter($nodes, 'needle'), 'id'));
 });
 
 test('link resolver rewrites internal links, blocks unsafe content, and resolves local images', function (): void {

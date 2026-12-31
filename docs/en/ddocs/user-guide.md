@@ -29,6 +29,10 @@ package repository.
 3. Open a result from the filtered tree.
 4. Clear the search field to return to the full tree.
 
+When a search engine package such as aEvoAST is installed and its index is
+built, up to eight **Best matches** are listed first, so a question in your own
+words finds its page too. Pages that contain the typed text follow below.
+
 dDocs skips files larger than `max_file_size_kb` so manager navigation stays
 responsive.
 

@@ -12,7 +12,7 @@
         type="button"
         class="ddocs-tree__row {{ $source ? 'is-source' : '' }} {{ $isFolder ? 'is-folder' : 'is-document' }} {{ !empty($node['active']) ? 'is-active' : '' }}"
         style="padding-left: {{ .5 + $padding }}rem"
-        x-on:contextmenu.prevent.stop="$dispatch('ddocs-node-menu', { originalEvent: $event, node: { id: @js($node['id']), type: @js($node['type'] ?? ''), title: @js($node['title'] ?? ''), path: @js($node['relative_path'] ?? ''), sourceName: @js($node['source_name'] ?? ''), packageName: @js($node['package_name'] ?? ''), readonly: @js((bool) ($node['readonly'] ?? true)), deletable: @js(!($node['readonly'] ?? true) && ($node['parent_id'] ?? null) !== null) } })"
+        @include('dDocs::partials.node-menu')
         @if($isFolder)
             wire:click.stop="toggleFolder(@js($node['id']))"
             aria-expanded="{{ $expanded ? 'true' : 'false' }}"

@@ -30,6 +30,11 @@ fichiers dans le dépôt du paquet.
 3. Ouvrez un résultat depuis l'arbre filtré.
 4. Effacez le champ de recherche pour revenir à l'arbre complet.
 
+Quand un paquet de moteur de recherche comme aEvoAST est installé et que son
+index est construit, jusqu'à huit pages sont listées en premier sous
+**Les plus pertinents**. Une question posée avec vos propres mots trouve ainsi
+aussi sa page. Les pages qui contiennent le texte saisi suivent en dessous.
+
 dDocs ignore les fichiers plus grands que `max_file_size_kb` pour garder la
 navigation manager réactive.
 

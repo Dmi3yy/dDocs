@@ -30,6 +30,7 @@ base de données pour la documentation des paquets.
 | `ManagerText` | Charge les labels UI manager depuis `lang/<locale>/global.php` avec fallback vers les labels anglais. |
 | `LinkResolver` | Résout les liens internes, images locales, HTML sûr, langues de code et URL d'images UML. |
 | `FileSearch` | Filtre les nœuds par titre, chemin, nom de paquet et contenu Markdown. |
+| `RankedSearch` | Demande les meilleurs résultats à un `DocumentRanker` optionnel et ne garde que les documents de l'index courant. |
 | `MarkdownExport` | Construit un fichier Markdown téléchargeable à partir des documents lisibles de l'index courant. |
 | `Diagnostics` | Rapporte l'état des sources read-only, cache, langue et path-safety pour manager/debug. |
 
@@ -78,6 +79,20 @@ lisible pendant qu'une recherche est active.
 Les checksums appartiennent actuellement aux métadonnées et à l'invalidation du
 cache. Ils ne sont pas encore utilisés pour l'invalidation d'un index search car
 aucun index search séparé n'existe.
+
+### Meilleurs résultats d'un moteur de recherche
+
+Un paquet peut classer les documents en liant
+`Dmi3yy\dDocs\Contracts\DocumentRanker` dans le container. `rank()` reçoit la
+requête (trois caractères ou plus) et les nœuds documents, puis retourne les ids
+des documents correspondants, les meilleurs en premier, ou `null` s'il ne peut
+pas répondre. Le résultat est affiché au-dessus de l'arbre; les documents que
+seul `FileSearch` trouve restent dans l'arbre en dessous. Sans ranker, ou s'il
+échoue, la recherche fonctionne comme décrit ci-dessus.
+
+`ModulePanel` l'interroge quand le texte de recherche ou les documents changent,
+pas à chaque rendu. L'appel s'exécute dans la requête manager; un ranker devrait
+donc limiter son propre temps d'exécution.
 
 ## Roadmap de recherche
 
@@ -150,6 +165,7 @@ migration et est exposé comme `uk` dans l'index.
 | Labels manager | Internal helper | Utiliser `ManagerText` pour les labels de module et settings. |
 | Diagnostics | Route manager/debug gardée | Garder les métadonnées filesystem derrière le diagnostics guard. |
 | Indexation search | Service interne | Garder les limites de taille de fichier et les lectures sûres intactes. |
+| Classement search | Contrat `DocumentRanker` | Lier une implémentation dans le container; retourner uniquement les ids des documents fournis. |
 
 ## Sécurité des chemins
 

@@ -94,7 +94,8 @@ the project setting only for trusted documentation roots.
 
 ## Search Returns Too Many Results
 
-The current search has no scoring, snippets, or query syntax. Narrow the query
+The built-in search has no scoring, snippets, or query syntax. A package that
+provides a `DocumentRanker` lists the best matches first. Otherwise narrow the query
 with title/path terms for now. Advanced filters such as `source:`, `path:`,
 `type:`, and `lang:` belong to the search-index roadmap.
 

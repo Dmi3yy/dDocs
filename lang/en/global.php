@@ -38,6 +38,8 @@ return [
     'export_note' => 'This file is generated from indexed dDocs Markdown sources. Relative links and images keep their original source paths.',
     'search_placeholder' => 'Search docs',
     'search_results' => '{0} No documents|{1} :count document|[2,*] :count documents',
+    'search_best_matches' => 'Best matches',
+    'search_text_matches' => 'Also contain this text',
     'no_search_results' => 'No documents match this search.',
     'docs_tree' => 'Documentation tree',
     'tree_placeholder' => 'Documentation tree will appear here.',

@@ -38,6 +38,8 @@ return [
     'export_note' => 'Ten plik jest generowany z Markdown sources indeksowanych przez dDocs. Relative links i images zachowuja oryginalne source paths.',
     'search_placeholder' => 'Szukaj w dokumentacji',
     'search_results' => '{0} Brak dokumentow|{1} :count dokument|[2,*] :count dokumentow',
+    'search_best_matches' => 'Najlepsze trafienia',
+    'search_text_matches' => 'Zawieraja takze ten tekst',
     'no_search_results' => 'Brak dokumentow dla tego wyszukiwania.',
     'docs_tree' => 'Drzewo dokumentacji',
     'tree_placeholder' => 'Drzewo dokumentacji pojawi sie tutaj.',

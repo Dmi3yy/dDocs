@@ -29,6 +29,11 @@ Dateien im Paket-Repository.
 3. Öffne ein Ergebnis aus dem gefilterten Baum.
 4. Leere das Suchfeld, um zum vollständigen Baum zurückzukehren.
 
+Wenn ein Suchmaschinen-Paket wie aEvoAST installiert und sein Index aufgebaut
+ist, stehen bis zu acht Seiten unter **Beste Treffer** an erster Stelle. So
+findet auch eine Frage in eigenen Worten die passende Seite. Darunter folgen
+Seiten, die den eingegebenen Text enthalten.
+
 dDocs überspringt Dateien größer als `max_file_size_kb`, damit die
 Manager-Navigation responsiv bleibt.
 

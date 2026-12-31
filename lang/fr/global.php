@@ -9,6 +9,8 @@ return array_replace(require dirname(__DIR__) . '/en/global.php', [
     'settings_general' => 'General',
     'settings_sources' => 'Sources',
     'search_placeholder' => 'Rechercher dans la documentation',
+    'search_best_matches' => 'Les plus pertinents',
+    'search_text_matches' => 'Contiennent aussi ce texte',
     'docs_tree' => 'Arbre de documentation',
     'project_docs' => 'Documentation du projet',
 ]);
